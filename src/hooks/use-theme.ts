@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 
 export type ThemeMode = "system" | "light" | "dark";
-export type ResolvedTheme = "light" | "dark";
+type ResolvedTheme = "light" | "dark";
 
-export const THEME_STORAGE_KEY = "miracles-theme";
+const THEME_STORAGE_KEY = "miracles-theme";
 
 function isThemeMode(value: string | null): value is ThemeMode {
   return value === "system" || value === "light" || value === "dark";
@@ -66,5 +66,5 @@ export function useTheme() {
     return () => window.removeEventListener("storage", handleStorage);
   }, []);
 
-  return { mode, resolved, setMode };
+  return { mode, setMode };
 }

@@ -4,10 +4,6 @@
 
 冷白 / 近黑两种画布、1px 细线网格、无衬线大标题、超大编号水印，以及唯一的一处信号橙。没有纹理、没有阴影、没有多余装饰。
 
-| 明亮 | 黑暗 |
-| --- | --- |
-| ![明亮模式](preview/light-desktop-1440x900.png) | ![黑暗模式](preview/dark-desktop-1440x900.png) |
-
 ## 设计
 
 - **一张索引，而不是一堆卡片**：六个入口共用 1px 细线网格，静止时与画布融为一体，只有结构本身。
@@ -71,8 +67,6 @@ src/
 - 调色板：`src/index.css` 顶部的 `:root` 与 `:root[data-theme="dark"]`。
 - 主题逻辑：`src/hooks/use-theme.ts`；存储键名与首帧脚本保持一致。
 - 布局与断点：`src/index.css` 中的 `@media (max-width: …)` 与 `@media (max-height: …)`。
-
-> 更早的一版「羊皮纸 / 衬线标题」设计已存档在 `.archive/parchment-2026-12-02/`，不会参与构建。
 
 ## 站点
 

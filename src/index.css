@@ -17,7 +17,7 @@
     --index: #9a9aa3;
     --arrow: #c4c4cc;
     --hover-ink: #4f4f56;
-    --grid-line: var(--grid-line);
+    --grid-line: rgba(17, 17, 19, 0.06);
     --accent-soft: rgba(207, 61, 4, 0.05);
     --spotlight-opacity: 1;
     --selection-bg: #f6d8ca;
@@ -206,11 +206,6 @@
     display: none;
     align-items: center;
     gap: 8px;
-  }
-
-  .footer-slash {
-    color: var(--faint);
-    opacity: 0.6;
   }
 
   .footer-touch {
