@@ -1,141 +1,86 @@
-# 导航页 · DST Management Platform Index
+# Miracles · DST Index
 
-饥荒管理平台生态的导航页。**React 19 + Vite + TypeScript**，
-动效全部来自 [`React Bits`](https://reactbits.dev)：极光背景、逐字入场、光标描边辉光、
-点击火花、域名跑马灯。整页一屏，深/浅两套主题。
+一个**单屏、无滚动条**的极简导航页，支持 **跟随系统 / 明亮 / 黑暗** 三种主题。把 Miracles 生态里的六座站点收进一张干净的索引：开服管理、云账号、文档、黑名单、房间查询与运行状态。
 
-| 深色 | 浅色 |
+冷白 / 近黑两种画布、1px 细线网格、无衬线大标题、超大编号水印，以及唯一的一处信号橙。没有纹理、没有阴影、没有多余装饰。
+
+| 明亮 | 黑暗 |
 | --- | --- |
-| ![深色桌面端](docs/preview/desktop-dark.jpg) | ![浅色桌面端](docs/preview/desktop-light.jpg) |
-
-![悬停状态](docs/preview/desktop-dark-hover.jpg)
-
-![移动端](docs/preview/mobile-dark.jpg)
-
-## 用了哪些 React Bits
-
-组件源码已复制到 `src/reactbits/<组件名>/`（TS + CSS 版本），可以随意改：
-
-| 组件 | 位置 | 用在哪 |
-| --- | --- | --- |
-| [`Aurora`](https://reactbits.dev/backgrounds/aurora) | `src/reactbits/Aurora` | 全屏极光背景，鼠标视差，深/浅各一层交叉淡入 |
-| [`SplitText`](https://reactbits.dev/text-animations/split-text) | `src/reactbits/SplitText` | 主标题「饥荒宇宙」逐字上升入场，悬停有磁吸感 |
-| [`ShinyText`](https://reactbits.dev/text-animations/shiny-text) | `src/reactbits/ShinyText` | 副标题「一站直达」循环扫光 |
-| [`DecryptedText`](https://reactbits.dev/text-animations/decrypted-text) | `src/reactbits/DecryptedText` | 顶部徽标 `MIRACLE · DST ECOSYSTEM INDEX` 乱码解密 |
-| [`BorderGlow`](https://reactbits.dev/components/border-glow) | `src/reactbits/BorderGlow` | 每张卡片的网格渐变描边 + 跟随光标的外发光 |
-| [`ClickSpark`](https://reactbits.dev/animations/click-spark) | `src/reactbits/ClickSpark` | 页面任意位置点击迸出火花 |
-| [`LogoLoop`](https://reactbits.dev/components/logo-loop) | `src/reactbits/LogoLoop` | 主标题下方的域名跑马灯 |
+| ![明亮模式](preview/light-desktop-1440x900.png) | ![黑暗模式](preview/dark-desktop-1440x900.png) |
 
 ## 设计
 
-- **一屏的星图**：背景是一张铺满视口的 `Aurora`，深色主题是紫/青/品红的极光，
-  浅色主题换成饱和的浅紫/青/粉；两套各渲染一层，用 CSS `opacity` 交叉淡入，
-  非当前主题那层 `paused`，完全不跑帧。
-- **标题即动效**：`SplitText` 逐字上升（带遮罩），鼠标划过字母会被「吸」起来；
-  第二行 `ShinyText` 让一道高光循环扫过「一站直达」。
-- **玻璃 + 光**：每张卡片是一块半透明玻璃面板（`backdrop-filter`），
-  底下垫一团自身主色的光晕，`BorderGlow` 再在指针靠近边缘时点亮彩色描边，
-  内部还有一束跟随光标的聚光和一次斜向扫光。
-- **浅色主题也是「有光的」**：极光的亮带在亮底上会很快褪掉，所以浅色主题额外铺了一层
-  低透明度的彩色雾气（`.backdrop::after`，只在 `[data-theme="light"]` 下生效），
-  并把白色蒙版/压暗层调到最轻，整页保持通透的淡紫/青/粉，而不是一张白纸。
-- **文字永远压得住背景**：极光一直在流动，亮带飘到标题后面时对比度会掉到 4:1 以下。
-  所以「标题 + 域名跑马灯」共用一层径向 `--intro-scrim`（深色压暗 / 浅色提亮），
-  实测副标题和跑马灯的对比度稳定在 10:1（深色）/ 8:1（浅色）以上。
-- **点击有反馈**：`ClickSpark` 在整个页面上监听点击，火花会自动取主题色。
-- **小细节**：品牌环形渐变自转、状态卡的心跳光晕、特性卡里滚动的「一键开服 / 智能运维 / 面板托管」、
-  页脚实时本地时间。
+- **一张索引，而不是一堆卡片**：六个入口共用 1px 细线网格，静止时与画布融为一体，只有结构本身。
+- **超大编号**：右侧 `06` 是水印，也是交互——悬停任意站点会变成它的编号，标签同步切换成 `SERVER / CLOUD / …`。
+- **克制的颜色**：明亮模式 `#F7F7F8` 画布、`#111113` 墨色；黑暗模式 `#0A0A0B` 画布、`#F4F4F5` 墨色。唯一强调色明亮为 `#CF3D04`、黑暗为 `#FF5A1F`，只出现在状态点、句号、悬停编号与顶部 2px 横线。
+- **悬停即点亮**：格子变纯白（黑暗下为 `#141416`）、顶部信号橙横线从左展开、箭头变橙并轻微位移。
+- **Aceternity UI 的轻量化**：`Spotlight` 只留一层微光，`Grid` 只留极淡的 64px 网格，`Card Spotlight` 只留极淡橙色光斑，`TextGenerateEffect` 用于副标题的逐句浮现。
 
-## 关于 BorderGlow 的一处改写
+## 三态主题
 
-React Bits 的 `BorderGlow` 默认有两层内部装饰，在**半透明**面板上会露馅：
+页头右上角是 **系统 / 明亮 / 黑暗** 分段开关，滑块用 Framer Motion 的 `layoutId` 切换。
 
-1. `::after` 用 conic 遮罩在卡片中间挖一个洞做「边缘填充」，指针移到卡片边缘时看起来像
-   **中间有一块把光挡住了**；
-2. `::before` 会用卡片底色再涂一遍 padding-box，半透明底色叠两次会变暗，形成一道扫过的暗楔。
+- 默认 `system`，实时跟随 `prefers-color-scheme`；系统切换时页面立即响应。
+- 选择会写入 `localStorage`（键名 `miracles-theme`），刷新后保持。
+- `index.html` 里有一段首帧脚本，在 bundle 之前就把 `data-theme` 写到 `<html>`，**不会闪白**。
+- 全站颜色由 CSS 变量驱动，`<html data-theme="dark">` 覆盖一套暗色调色板；`theme-color` meta 同步更新。
+- 多标签页之间通过 `storage` 事件同步。
+- 开关是三个原生 `<button>`，带 `aria-label`、`aria-pressed` 和键盘焦点环；焦点在开关上时，方向键不会误触发站点选择。
 
-所以 `src/styles.css` 里把它们改掉了：`fillOpacity` 设为 `0` 关掉 `::after`；
-`::before` 重写成用 `mask: … content-box, …; mask-composite: exclude` 的 **1px 渐变描边环**
-（`background` 仍是组件注入的 `--gradient-*` 网格）。卡片的内部光改由 `.card__glow`（跟随光标）
-和 `.card::before`（常驻主色调）负责，中间不再出现「挡光」的边界。
+## 特性
 
-## 技术要点
+- **严格一屏**：`100dvh` + `overflow: hidden`，任何目标尺寸下都不出现滚动条。
+- **六个入口**：全部为真实站点，整格可点击。
+- **键盘导航**：`← ↑ ↓ →` 选择，`Enter` 打开，`Esc` 取消；鼠标移动自动退出键盘高亮。
+- **响应式**：桌面 3 列、平板 2 列、手机 2 列；矮屏 / 横屏自动收进 3 列并隐藏次要文案。
+- **安全区**：`env(safe-area-inset-*)`，刘海屏横屏不贴边。
+- **可访问性**：语义化结构、可见焦点环、`prefers-reduced-motion` 降级。
 
-- **主题**：三态（浅色 / 深色 / 跟随系统），右上角分段开关（滑块用 `--slot` 位移）。
-  `index.html` 里的首帧脚本在 bundle 之前就把 `data-theme` 写进 `<html>`，不闪白；
-  键名仍是 `theme-mode`（兼容迁移旧的 `theme`）。
-- **依赖**：`gsap` + `@gsap/react`（`SplitText` 用）、`motion`（`DecryptedText` 用），
-  其余组件零依赖、纯 Canvas/CSS。
-- **性能**：整页只有 **2 个 WebGL context**（背景深浅两层），卡片全部是 CSS；
-  `Aurora` 自带可见性/离屏暂停，`dpr` 上限 1.5。
-- **降级**：探测不到 WebGL2 时，背景回退成纯 CSS 渐变；`prefers-reduced-motion: reduce`
-  下冻结所有 shader 与动画，`SplitText`/`DecryptedText` 直接输出静态文本。
-- **可访问性**：卡片是原生 `<a target="_blank" rel="noopener noreferrer">`，焦点环取卡片主色；
-  乱码文本带 `sr-only` 原文，装饰性 canvas 全部 `aria-hidden`。
-- **响应式**：12 列 Bento 栅格，1000 / 880 / 620px 三档断点，窄屏全部堆成一列。
-
-## 开发
+## 本地运行
 
 ```bash
-npm install
-npm run dev        # http://localhost:5173
-npm run build      # tsc -b && vite build → dist/
-npm run preview    # 预览构建产物
-npm run typecheck  # 仅类型检查
+pnpm install
+pnpm dev      # http://127.0.0.1:5273
+pnpm build
+pnpm preview  # http://127.0.0.1:5274
 ```
 
-## 目录
+## 目录结构
 
-```
-index.html              入口 + 首帧主题脚本
-public/img/             favicon、跟随系统图标
-
-src/main.tsx            挂载入口（StrictMode + createRoot，仅此而已）
-src/App.tsx             页面装配：背景 / 顶栏 / 主视觉 / 跑马灯 / 卡片 / 页脚
-src/sites.ts       ⭐️ 站点数据 —— 加新入口只改这里
-src/theme.ts            主题状态（浅/深/跟随系统）与每张卡片的底色
-src/hooks.ts            媒体查询、本地时钟、WebGL2 探测
-src/lib/color.ts        颜色工具（hex → rgba / HSL）
-src/components/
-  Backdrop.tsx          React Bits <Aurora /> 背景（深浅两层交叉淡入）
-  Hero.tsx              <SplitText /> + <ShinyText /> + <DecryptedText />
-  Ticker.tsx            React Bits <LogoLoop /> 域名跑马灯
-  SiteCard.tsx          React Bits <BorderGlow /> 卡片 + 内部聚光/扫光
-  TopBar.tsx            品牌 + 「N entries」+ 主题开关
-  ThemeSwitch.tsx       三态分段开关
-  Footer.tsx            版权 / 本地时间 / 技术署名
-  Icon.tsx              站点图标与箭头（24×24 描边路径）
-src/styles.css          设计变量（深/浅两套）+ 布局 + 动效
-src/reactbits/          从 React Bits 复制来的组件（可自由修改）
+```text
+src/
+├── App.tsx                      # 页面骨架、Hero、编号交互、键盘导航
+├── index.css                    # 明亮 / 黑暗变量、网格、排版、响应式
+├── data/sites.ts                # 六个站点的标题 / 描述 / 链接 / 标签
+├── hooks/use-theme.ts           # 三态主题、持久化、跟随系统
+├── components/
+│   ├── site-entry.tsx           # 单个索引格（悬停光斑、橙色横线、箭头）
+│   ├── minimal-backdrop.tsx     # 画布 + 淡网格 + 微光
+│   ├── theme-switch.tsx         # 系统 / 明亮 / 黑暗分段开关
+│   ├── brand.tsx
+│   ├── status-chip.tsx
+│   └── ui/
+│       ├── spotlight.tsx        # 中性微光 Spotlight
+│       └── text-generate-effect.tsx
+└── lib/utils.ts                 # cn()
 ```
 
-## 维护站点
+## 定制
 
-编辑 **`src/sites.ts`** 里的 `SITES` 数组即可（顺序 = 页面顺序，编号自动生成）：
+- 增删站点：编辑 `src/data/sites.ts`，每项包含 `tag / title / description / href / domain`。
+- 调色板：`src/index.css` 顶部的 `:root` 与 `:root[data-theme="dark"]`。
+- 主题逻辑：`src/hooks/use-theme.ts`；存储键名与首帧脚本保持一致。
+- 布局与断点：`src/index.css` 中的 `@media (max-width: …)` 与 `@media (max-height: …)`。
 
-```ts
-{
-  id: 'status',
-  href: 'https://status.miraclesses.top',
-  name: '服务状态',
-  desc: '各系统的可用性与运行指标。',
-  domain: 'status.miraclesses.top',
-  icon: 'pulse',                 // home | book | cloud | shield | search | pulse
-  colors: ['#34d399', '#22d3ee'],// 卡片描边 + 光晕的两个主色
-  size: 'strip',                 // featured | tall | third | strip（对应栅格占位）
-}
-```
+> 更早的一版「羊皮纸 / 衬线标题」设计已存档在 `.archive/parchment-2026-12-02/`，不会参与构建。
 
-`featured` 卡片额外支持 `words: ['一键开服', ...]`，会渲染成滚动的小终端行。
-新增图标时在 `src/components/Icon.tsx` 的 `ICON_PATHS` 里补一条 24×24 描边路径，
-同时把名字加进 `src/sites.ts` 的 `IconName`。
+## 站点
 
-## 部署
+- <https://dmp.miraclesses.top>
+- <https://dmp-cloud.miraclesses.top>
+- <https://docs.miraclesses.top>
+- <https://dst-block.miraclesses.top>
+- <https://dst-search.miraclesses.top>
+- <https://status.miraclesses.top>
 
-`npm run build` 生成 `dist/`（`index.html` + `assets/` + `img/`），整目录上传到域名根目录即可。
-资源使用根路径（`/img/...`），因此站点需要部署在根目录。
-
-## 与旧版
-
-旧版是单个 `index.html`（内联 CSS/JS，纯 CSS 光斑背景），仍在 git 历史：
-`git show a74be61:index.html`。主题行为与 localStorage 键名保持一致，视觉上完全重做。
+技术栈：Vite 5 · React 18 · TypeScript · Tailwind CSS 3 · Framer Motion · Lucide Icons。

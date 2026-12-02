@@ -1,27 +1,32 @@
 {
-  "name": "dst-management-platform-index",
+  "name": "miracles-portal",
   "private": true,
-  "version": "3.0.0",
+  "version": "1.0.0",
   "type": "module",
-  "description": "Miracle 的导航页 — 饥荒管理平台生态索引（React + React Bits + Vite）",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview",
-    "typecheck": "tsc -b --noEmit"
+    "dev": "vite --host 127.0.0.1 --port 5273",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 5274"
   },
   "dependencies": {
-    "@gsap/react": "^2.1.2",
-    "gsap": "^3.15.1",
-    "motion": "^12.43.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "clsx": "^2.1.1",
+    "framer-motion": "^11.15.0",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwind-merge": "^2.6.0"
   },
   "devDependencies": {
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.0",
-    "typescript": "^5.9.3",
-    "vite": "^8.4.0"
-  }
+    "@types/node": "^26.6.11",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "tailwindcss-animate": "^1.0.7",
+    "typescript": "~5.6.3",
+    "vite": "^5.4.11"
+  },
+  "description": "Miracles 饥荒工具生态单屏导航页"
 }
