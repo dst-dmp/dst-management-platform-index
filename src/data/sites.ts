@@ -56,14 +56,13 @@ export const sites: Site[] = [
     href: "https://status.miraclesses.top",
     domain: "status.miraclesses.top",
   },
-  // TODO: 换成新站点的真实信息（id 唯一即可，其余字段按需替换）
   {
-    id: "new-site",
-    tag: "NEW",
-    title: "待补充",
-    description: "新增站点的介绍，替换这一句即可。",
-    href: "https://example.com",
-    domain: "example.com",
+    id: "holo-pack",
+    tag: "HOLO PACK",
+    title: "无聊？来抽卡吧",
+    description: "闲得蛋疼就来吧~",
+    href: "https://holo-pack.miraclesses.top/",
+    domain: "holo-pack.miraclesses.top",
   },
 
 ];
