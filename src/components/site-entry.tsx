@@ -2,29 +2,16 @@ import type { MouseEvent } from "react";
 import { motion, type MotionStyle, type Variants } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import type { Site } from "@/data/sites";
-import { cn } from "@/lib/utils";
 
 type Props = {
   site: Site;
   index: number;
-  active: boolean;
-  showActive: boolean;
   onActivate: () => void;
-  linkRef: (element: HTMLAnchorElement | null) => void;
   variants: Variants;
+  tabIndex?: number;
 };
 
-export function SiteEntry({
-  site,
-  index,
-  active,
-  showActive,
-  onActivate,
-  linkRef,
-  variants,
-}: Props) {
-  const highlighted = active && showActive;
-
+export function SiteEntry({ site, index, onActivate, variants, tabIndex }: Props) {
   const handlePointerMove = (event: MouseEvent<HTMLAnchorElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     event.currentTarget.style.setProperty(
@@ -39,14 +26,17 @@ export function SiteEntry({
 
   return (
     <motion.a
-      ref={linkRef}
       variants={variants}
       href={site.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      tabIndex={tabIndex}
+      draggable={false}
       aria-label={`${site.title} — ${site.description}`}
       onMouseMove={handlePointerMove}
       onMouseEnter={onActivate}
       onFocus={onActivate}
-      className={cn("entry group", highlighted && "is-active")}
+      className="entry group"
       style={
         {
           "--mx": "50%",

@@ -1,44 +1,35 @@
-import { useEffect, useRef, useState } from "react";
-import { MotionConfig, motion, type Variants } from "framer-motion";
+import { useEffect, useState } from "react";
+import { MotionConfig, motion } from "framer-motion";
 import { Brand } from "@/components/brand";
 import { MinimalBackdrop } from "@/components/minimal-backdrop";
-import { SiteEntry } from "@/components/site-entry";
+import { SiteCarousel } from "@/components/site-carousel";
 import { StatusChip } from "@/components/status-chip";
 import { ThemeSwitch } from "@/components/theme-switch";
 import { TextGenerateEffect } from "@/components/ui/text-generate-effect";
 import { sites } from "@/data/sites";
+import { usePerPage } from "@/hooks/use-per-page";
 import { useTheme } from "@/hooks/use-theme";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-const gridVariants: Variants = {
-  hidden: {},
-  show: {
-    transition: { staggerChildren: 0.055, delayChildren: 0.32 },
-  },
-};
-
-const entryVariants: Variants = {
-  hidden: { opacity: 0, y: 12 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.55, ease: EASE },
-  },
-};
+const pad = (value: number) => String(value).padStart(2, "0");
 
 export default function App() {
   const { mode, setMode } = useTheme();
+  const perPage = usePerPage();
+  const pageCount = Math.max(1, Math.ceil(sites.length / perPage));
+  const [page, setPage] = useState(0);
   const [active, setActive] = useState<number | null>(null);
-  const [keyboardMode, setKeyboardMode] = useState(false);
-  const activeRef = useRef(-1);
-  const keyboardRef = useRef(false);
-  const linksRef = useRef<Array<HTMLAnchorElement | null>>([]);
 
-  const select = (index: number) => {
-    activeRef.current = index;
-    setActive(index);
-  };
+  const currentPage = Math.min(page, pageCount - 1);
+
+  useEffect(() => {
+    if (page > pageCount - 1) setPage(pageCount - 1);
+  }, [page, pageCount]);
+
+  useEffect(() => {
+    setActive(null);
+  }, [currentPage]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -49,73 +40,34 @@ export default function App() {
         target &&
         (target.tagName === "INPUT" ||
           target.tagName === "TEXTAREA" ||
-          target.isContentEditable ||
-          target.closest("button"))
+          target.isContentEditable)
       ) {
         return;
       }
 
-      const step =
-        event.key === "ArrowRight" || event.key === "ArrowDown"
-          ? 1
-          : event.key === "ArrowLeft" || event.key === "ArrowUp"
-            ? -1
-            : 0;
-
-      if (step !== 0) {
+      if (event.key === "ArrowRight") {
         event.preventDefault();
-        keyboardRef.current = true;
-        setKeyboardMode(true);
-
-        const current = activeRef.current;
-        const next =
-          current < 0
-            ? step > 0
-              ? 0
-              : sites.length - 1
-            : (current + step + sites.length) % sites.length;
-
-        select(next);
-        return;
-      }
-
-      if (event.key === "Enter" && keyboardRef.current) {
-        if (document.activeElement instanceof HTMLAnchorElement) return;
-        const current = activeRef.current;
-        if (current >= 0) {
-          event.preventDefault();
-          linksRef.current[current]?.click();
-        }
-        return;
-      }
-
-      if (event.key === "Escape") {
-        keyboardRef.current = false;
-        setKeyboardMode(false);
-        activeRef.current = -1;
-        setActive(null);
+        setPage((value) => Math.min(value + 1, pageCount - 1));
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        setPage((value) => Math.max(value - 1, 0));
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [pageCount]);
 
   const displayNumber =
-    active === null ? "06" : String(active + 1).padStart(2, "0");
-  const figureLabel = active === null ? "SELECT AN ENTRY" : sites[active].tag;
+    active === null ? pad(currentPage + 1) : pad(active + 1);
+  const figureLabel =
+    active === null
+      ? `PAGE ${pad(currentPage + 1)} / ${pad(pageCount)}`
+      : sites[active].tag;
 
   return (
     <MotionConfig reducedMotion="user">
-      <div
-        className="relative flex h-[100dvh] min-h-0 w-full flex-col overflow-hidden bg-[var(--canvas)] text-[var(--ink)]"
-        onMouseMove={() => {
-          if (keyboardRef.current) {
-            keyboardRef.current = false;
-            setKeyboardMode(false);
-          }
-        }}
-      >
+      <div className="relative flex h-[100dvh] min-h-0 w-full flex-col overflow-hidden bg-[var(--canvas)] text-[var(--ink)]">
         <MinimalBackdrop />
 
         <div className="page-frame relative z-10">
@@ -198,7 +150,7 @@ export default function App() {
                 <p className="hero-sub">
                   <TextGenerateEffect
                     phrases={[
-                      "六个站点，一条路径。",
+                      `${sites.length} 个站点，一条路径。`,
                       "开服、翻文档，或只是找一个安静的房间。",
                     ]}
                     delay={0.55}
@@ -240,43 +192,14 @@ export default function App() {
               </motion.div>
             </motion.section>
 
-            <section className="index-section">
-              <div className="index-head">
-                <h2 className="index-label">
-                  站点索引 <span className="index-label-en">/ INDEX</span>
-                </h2>
-                <span>{String(sites.length).padStart(2, "0")} ENTRIES</span>
-              </div>
-
-              <motion.nav
-                aria-label="站点导航"
-                variants={gridVariants}
-                initial="hidden"
-                animate="show"
-                className="index-grid"
-                onMouseLeave={() => {
-                  if (!keyboardRef.current) {
-                    activeRef.current = -1;
-                    setActive(null);
-                  }
-                }}
-              >
-                {sites.map((site, index) => (
-                  <SiteEntry
-                    key={site.id}
-                    site={site}
-                    index={index}
-                    active={active === index}
-                    showActive={keyboardMode}
-                    onActivate={() => select(index)}
-                    linkRef={(element) => {
-                      linksRef.current[index] = element;
-                    }}
-                    variants={entryVariants}
-                  />
-                ))}
-              </motion.nav>
-            </section>
+            <SiteCarousel
+              sites={sites}
+              perPage={perPage}
+              page={currentPage}
+              pageCount={pageCount}
+              onPageChange={setPage}
+              onActiveChange={setActive}
+            />
           </main>
 
           <motion.footer
@@ -288,9 +211,13 @@ export default function App() {
             <span>MIRACLE</span>
             <span className="footer-mid">INDEX</span>
             <div className="footer-keys">
+              <span>← → 切换</span>
+              <span aria-hidden className="footer-sep">
+                ·
+              </span>
               <span>Built with love by miracle</span>
             </div>
-            <span className="footer-touch">轻触卡片进入</span>
+            <span className="footer-touch">左右滑动切换</span>
           </motion.footer>
         </div>
       </div>
