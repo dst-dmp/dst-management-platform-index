@@ -4,6 +4,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "license": "LicenseRef-MITNC-1.0",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5273",
     "build": "tsc --noEmit && vite build",
