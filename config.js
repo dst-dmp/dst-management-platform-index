@@ -102,6 +102,13 @@ window.NAV_CONFIG = {
       icon: 'coffee',
       tone: 'gold',
     },
+    {
+      name: '腾讯云',
+      description: '开服基础设施',
+      url: 'https://curl.qcloud.com/2hqqUCWI',
+      icon: 'terminal',
+      tone: 'teal',
+    },
   ],
 
   /* ── 页脚 ───────────────────────────────────────────────── */
