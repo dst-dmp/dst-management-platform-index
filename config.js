@@ -109,6 +109,13 @@ window.NAV_CONFIG = {
       icon: 'terminal',
       tone: 'teal',
     },
+    {
+      name: '渡口',
+      description: '在手机和电视上观看电脑上的视频与图片',
+      url: 'https://github.com/miracleEverywhere/Dukou',
+      icon: 'send',
+      tone: 'orange',
+    },
   ],
 
   /* ── 页脚 ───────────────────────────────────────────────── */
