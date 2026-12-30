@@ -1015,6 +1015,28 @@ html.theme-transition .theme-switch__thumb {
   animation: dial-orbit-reverse 26s linear infinite;
 }
 
+.dial__orbiter {
+  offset-path: path(
+    "M 70.311 296.27 A 168 58 -27 0 0 369.689 143.73 A 168 58 -27 0 0 70.311 296.27 Z"
+  );
+  offset-rotate: 0deg;
+  offset-distance: var(--orbit-start, 0%);
+  animation: dial-orbit-ecliptic var(--orbit-period, 24s) linear infinite;
+  animation-delay: var(--orbit-delay, 0s);
+}
+
+.dial__orbiter--satellite {
+  --orbit-period: 24s;
+  --orbit-start: 7.59%;
+  --orbit-delay: -1.8216s;
+}
+
+.dial__orbiter--mote {
+  --orbit-period: 18s;
+  --orbit-start: 43.71%;
+  --orbit-delay: -7.8678s;
+}
+
 .dial__ecliptic--front {
   fill: none;
   stroke: url(#dial-ecliptic);
@@ -1491,6 +1513,15 @@ html.theme-transition .theme-switch__thumb {
   }
 }
 
+@keyframes dial-orbit-ecliptic {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+
 @keyframes caption-in {
   from {
     opacity: 0;
@@ -1853,7 +1884,8 @@ html.theme-transition .theme-switch__thumb {
   }
 
   .dial,
-  .dial__planet {
+  .dial__planet,
+  .dial__orbiter {
     animation: none !important;
   }
 }

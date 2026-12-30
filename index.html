@@ -208,6 +208,24 @@
                     <stop offset="0.42" stop-color="#ff8a54" stop-opacity="0.95" />
                     <stop offset="1" stop-color="#ffd18a" stop-opacity="0.92" />
                   </linearGradient>
+                  <clipPath id="dial-ecliptic-clip-back">
+                    <rect
+                      x="-140"
+                      y="-380"
+                      width="720"
+                      height="600"
+                      transform="rotate(-27 220 220)"
+                    />
+                  </clipPath>
+                  <clipPath id="dial-ecliptic-clip-front">
+                    <rect
+                      x="-140"
+                      y="220"
+                      width="720"
+                      height="600"
+                      transform="rotate(-27 220 220)"
+                    />
+                  </clipPath>
                 </defs>
 
                 <circle class="dial__halo" cx="220" cy="220" r="194" fill="url(#dial-halo)" />
@@ -271,6 +289,20 @@
                   />
                 </g>
 
+                <!-- 同一组行星绘制两次：后景被太阳遮住，前景从太阳前方经过。 -->
+                <g
+                  class="dial__ecliptic-bodies dial__ecliptic-bodies--back"
+                  clip-path="url(#dial-ecliptic-clip-back)"
+                >
+                  <g class="dial__orbiter dial__orbiter--satellite">
+                    <circle class="dial__satellite-halo" r="8.5" />
+                    <circle class="dial__satellite" r="4.2" fill="url(#dial-planet)" />
+                  </g>
+                  <g class="dial__orbiter dial__orbiter--mote">
+                    <circle r="2.2" fill="#fff3dd" fill-opacity="0.9" />
+                  </g>
+                </g>
+
                 <g class="dial__stars">
                   <circle class="dial__mote dial__mote--ink" cx="98" cy="154" r="1.4" />
                   <circle class="dial__mote" cx="121" cy="121" r="1.6" />
@@ -306,15 +338,18 @@
                   class="dial__ecliptic dial__ecliptic--front"
                   d="M70.311 296.27A168 58 -27 0 0 369.689 143.73"
                 />
-                <circle class="dial__satellite-halo" cx="122.3" cy="311.6" r="8.5" />
-                <circle
-                  class="dial__satellite"
-                  cx="122.3"
-                  cy="311.6"
-                  r="4.2"
-                  fill="url(#dial-planet)"
-                />
-                <circle cx="357.7" cy="187.2" r="2.2" fill="#fff3dd" fill-opacity="0.9" />
+                <g
+                  class="dial__ecliptic-bodies dial__ecliptic-bodies--front"
+                  clip-path="url(#dial-ecliptic-clip-front)"
+                >
+                  <g class="dial__orbiter dial__orbiter--satellite">
+                    <circle class="dial__satellite-halo" r="8.5" />
+                    <circle class="dial__satellite" r="4.2" fill="url(#dial-planet)" />
+                  </g>
+                  <g class="dial__orbiter dial__orbiter--mote">
+                    <circle r="2.2" fill="#fff3dd" fill-opacity="0.9" />
+                  </g>
+                </g>
 
                 <g class="dial__planet">
                   <circle
