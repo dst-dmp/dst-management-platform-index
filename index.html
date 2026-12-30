@@ -1,44 +1,381 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light" data-theme-mode="system">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#f7f7f8" />
-    <script>
-      (function () {
-        try {
-          var key = "miracles-theme";
-          var mode = localStorage.getItem(key);
-          if (mode !== "light" && mode !== "dark" && mode !== "system") mode = "system";
-          var dark =
-            mode === "dark" ||
-            (mode === "system" &&
-              window.matchMedia("(prefers-color-scheme: dark)").matches);
-          var theme = dark ? "dark" : "light";
-          document.documentElement.dataset.theme = theme;
-          document.documentElement.style.colorScheme = theme;
-          var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute("content", dark ? "#0a0a0b" : "#f7f7f8");
-        } catch (e) {}
-      })();
-    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>一方 · 你的互联网起点</title>
     <meta
       name="description"
-      content="Miracle · 导航页 —— 管理平台、云账号、文档、黑名单、房间查询与运行状态，所有站点，一处抵达。"
+      content="一方导航：把常用的网站收在一处，每一次抵达都只需轻轻一点。"
     />
-    <title>Miracle · 导航页</title>
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="zh_CN" />
-    <meta property="og:title" content="Miracle · 导航页" />
-    <meta
-      property="og:description"
-      content="开服、查房、翻文档，所有站点在此交汇。一个入口抵达所有站点。"
-    />
-    <meta name="twitter:card" content="summary" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111113'/%3E%3Cpath d='M16 9v14M9 16h14' stroke='%23ffffff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f3f0e9" id="theme-color" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+
+    <!-- 配置必须先于主题初始化执行，避免首屏明暗闪烁。 -->
+    <script src="./config.js"></script>
+    <script>
+      (function () {
+        var allowed = ['system', 'light', 'dark'];
+        var config = window.NAV_CONFIG || {};
+        var appearance = config.appearance || {};
+        var mode = allowed.indexOf(appearance.defaultMode) > -1 ? appearance.defaultMode : 'system';
+        try {
+          var saved = window.localStorage.getItem('yifang-theme');
+          if (allowed.indexOf(saved) > -1) mode = saved;
+        } catch (error) {}
+        var systemDark =
+          window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var resolved = mode === 'system' ? (systemDark ? 'dark' : 'light') : mode;
+        var root = document.documentElement;
+        root.dataset.theme = resolved;
+        root.dataset.themeMode = mode;
+        root.style.colorScheme = resolved;
+        var themeColor = document.getElementById('theme-color');
+        if (themeColor) themeColor.setAttribute('content', resolved === 'dark' ? '#0c0f11' : '#f3f0e9');
+      })();
+    </script>
+
+    <link rel="stylesheet" href="./assets/css/style.css" />
+    <script src="./assets/js/icons.js" defer></script>
+    <script src="./assets/js/app.js" defer></script>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <a class="skip-link" href="#links">跳到入口列表</a>
+
+    <div class="backdrop" aria-hidden="true">
+      <div class="backdrop__grid"></div>
+      <div class="backdrop__glow backdrop__glow--top"></div>
+      <div class="backdrop__glow backdrop__glow--bottom"></div>
+      <div class="backdrop__grain"></div>
+    </div>
+
+    <noscript>
+      <div class="noscript">这个导航页需要启用 JavaScript 才能渲染入口与切换外观。</div>
+    </noscript>
+
+    <div class="site" id="top">
+      <header class="site-header">
+        <div class="container site-header__inner">
+          <a class="brand" href="./">
+            <span class="brand__mark" id="site-icon" data-icon="mark" aria-hidden="true"></span>
+            <span class="brand__text">
+              <span class="brand__name" data-site-name>一方</span>
+              <span class="brand__latin" data-site-latin>YIFANG · INDEX</span>
+            </span>
+          </a>
+
+          <time class="header-date" id="header-date"></time>
+
+          <div class="header-actions">
+            <span class="appearance-label" aria-hidden="true">外观</span>
+            <div
+              class="theme-switch"
+              id="theme-switch"
+              role="radiogroup"
+              aria-label="外观模式"
+              data-mode="system"
+            >
+              <span class="theme-switch__thumb" aria-hidden="true"></span>
+              <button
+                class="theme-switch__option"
+                type="button"
+                role="radio"
+                aria-checked="true"
+                aria-label="跟随系统"
+                title="跟随系统"
+                data-theme-mode="system"
+                data-tooltip="跟随系统"
+              >
+                <span data-icon="monitor"></span>
+              </button>
+              <button
+                class="theme-switch__option"
+                type="button"
+                role="radio"
+                aria-checked="false"
+                aria-label="明亮模式"
+                title="明亮模式"
+                data-theme-mode="light"
+                data-tooltip="明亮模式"
+                tabindex="-1"
+              >
+                <span data-icon="sun"></span>
+              </button>
+              <button
+                class="theme-switch__option"
+                type="button"
+                role="radio"
+                aria-checked="false"
+                aria-label="黑暗模式"
+                title="黑暗模式"
+                data-theme-mode="dark"
+                data-tooltip="黑暗模式"
+                tabindex="-1"
+              >
+                <span data-icon="moon"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="main" id="main-content">
+        <section class="hero container" aria-labelledby="hero-title">
+          <div class="hero__copy">
+            <p class="eyebrow">
+              <span class="eyebrow__dot" aria-hidden="true"></span>
+              <span data-hero-eyebrow>A SMALL CORNER OF THE INTERNET</span>
+            </p>
+
+            <h1 class="hero__title" id="hero-title">
+              <span class="hero__title-line hero__title-line--sans" data-hero-lead>去你常去的</span>
+              <span class="hero__title-line hero__title-line--accent" data-hero-accent>地方。</span>
+            </h1>
+
+            <p class="hero__description" data-hero-description>
+              把工作、灵感与日常，收进一方小小的天地。每一次出发，都只需轻轻一点。
+            </p>
+
+            <form class="search" id="search-form" role="search" novalidate>
+              <span class="search__icon" data-icon="search" aria-hidden="true"></span>
+              <label class="sr-only" for="search-input">搜索网页或输入网址</label>
+              <input
+                class="search__input"
+                id="search-input"
+                name="query"
+                type="search"
+                inputmode="search"
+                enterkeyhint="go"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="搜索网页，或输入网址…"
+              />
+              <div class="search__engine" id="search-engine-wrap">
+                <label class="sr-only" for="search-engine">选择搜索引擎</label>
+                <select class="search__select" id="search-engine"></select>
+                <span class="search__chevron" data-icon="chevron-down" aria-hidden="true"></span>
+              </div>
+              <button class="search__submit" type="submit" aria-label="开始搜索">
+                <span data-icon="arrow-right" aria-hidden="true"></span>
+              </button>
+            </form>
+            <p class="search__hint" id="search-hint">按 / 快速聚焦 · 输入网址可直接访问</p>
+          </div>
+
+          <div class="hero__visual" aria-hidden="true">
+            <div class="dial">
+              <svg
+                class="dial__svg"
+                viewBox="0 0 440 440"
+                role="presentation"
+                focusable="false"
+              >
+                <defs>
+                  <radialGradient
+                    id="dial-halo"
+                    cx="220"
+                    cy="220"
+                    r="194"
+                    gradientUnits="userSpaceOnUse"
+                  >
+                    <stop offset="0" stop-color="#ffb25e" stop-opacity="0.28" />
+                    <stop offset="0.56" stop-color="#ff8a54" stop-opacity="0.08" />
+                    <stop offset="1" stop-color="#ff8a54" stop-opacity="0" />
+                  </radialGradient>
+                  <radialGradient id="dial-core" cx="0.34" cy="0.27" r="0.86">
+                    <stop offset="0" stop-color="#ffe6a3" />
+                    <stop offset="0.34" stop-color="#ffb163" />
+                    <stop offset="0.7" stop-color="#ff7548" />
+                    <stop offset="1" stop-color="#e44827" />
+                  </radialGradient>
+                  <radialGradient id="dial-planet" cx="0.35" cy="0.3" r="0.8">
+                    <stop offset="0" stop-color="#ffd28a" />
+                    <stop offset="0.48" stop-color="#ff8350" />
+                    <stop offset="1" stop-color="#e84a28" />
+                  </radialGradient>
+                  <linearGradient
+                    id="dial-ecliptic"
+                    x1="86"
+                    y1="292"
+                    x2="362"
+                    y2="146"
+                    gradientUnits="userSpaceOnUse"
+                  >
+                    <stop offset="0" stop-color="#e8542e" stop-opacity="0.18" />
+                    <stop offset="0.42" stop-color="#ff8a54" stop-opacity="0.95" />
+                    <stop offset="1" stop-color="#ffd18a" stop-opacity="0.92" />
+                  </linearGradient>
+                </defs>
+
+                <circle class="dial__halo" cx="220" cy="220" r="194" fill="url(#dial-halo)" />
+
+                <g class="dial__frame">
+                  <circle class="dial__line dial__line--outer" cx="220" cy="220" r="208" />
+                  <circle
+                    class="dial__ticks dial__ticks--major"
+                    cx="220"
+                    cy="220"
+                    r="196"
+                    pathLength="360"
+                  />
+                  <circle class="dial__ticks" cx="220" cy="220" r="190" pathLength="360" />
+                  <circle class="dial__line dial__line--orbit" cx="220" cy="220" r="174" />
+                  <circle class="dial__line dial__line--inner" cx="220" cy="220" r="128" />
+                  <path
+                    class="dial__marks"
+                    transform="rotate(0.3 220 220)"
+                    d="M220 7v35M220 398v35M7 220h35M398 220h35"
+                  />
+                  <path
+                    class="dial__marks dial__marks--soft"
+                    d="M123.5 129.5h12M129.5 123.5v12M304.5 310.5h12M310.5 304.5v12"
+                  />
+                </g>
+
+                <circle
+                  class="dial__arc"
+                  cx="220"
+                  cy="220"
+                  r="174"
+                  pathLength="360"
+                  transform="rotate(-74 220 220)"
+                />
+                <circle
+                  class="dial__arc dial__arc--soft"
+                  cx="220"
+                  cy="220"
+                  r="174"
+                  pathLength="360"
+                  transform="rotate(116 220 220)"
+                />
+
+                <g class="dial__ecliptic dial__ecliptic--back">
+                  <ellipse
+                    class="dial__line dial__line--ecliptic"
+                    cx="220"
+                    cy="220"
+                    rx="168"
+                    ry="58"
+                    transform="rotate(-27 220 220)"
+                  />
+                  <ellipse
+                    class="dial__line dial__line--armillary"
+                    cx="220"
+                    cy="220"
+                    rx="146"
+                    ry="40"
+                    transform="rotate(38 220 220)"
+                  />
+                </g>
+
+                <g class="dial__stars">
+                  <circle class="dial__mote dial__mote--ink" cx="98" cy="154" r="1.4" />
+                  <circle class="dial__mote" cx="121" cy="121" r="1.6" />
+                  <circle class="dial__mote dial__mote--ink" cx="157" cy="98" r="1.5" />
+                  <circle class="dial__mote" cx="322" cy="96" r="1.4" />
+                  <circle class="dial__mote dial__mote--ink" cx="351" cy="170" r="1.3" />
+                  <circle class="dial__mote" cx="358" cy="278" r="1.5" />
+                  <circle class="dial__mote dial__mote--ink" cx="322" cy="336" r="1.3" />
+                  <circle class="dial__mote" cx="276" cy="356" r="1.4" />
+                  <circle class="dial__mote dial__mote--ink" cx="105" cy="300" r="1.4" />
+                  <circle class="dial__mote" cx="84" cy="226" r="1.5" />
+                  <path
+                    class="dial__spark"
+                    transform="translate(116 102)"
+                    d="M0-7C.45-2.55 2.55-.45 7 0 2.55.45.45 2.55 0 7 -.45 2.55-2.55.45-7 0 -2.55-.45-.45-2.55 0-7Z"
+                  />
+                  <path
+                    class="dial__spark"
+                    transform="translate(328 310)"
+                    d="M0-5.5C.35-2 2-.35 5.5 0 2 .35.35 2 0 5.5 -.35 2-2 .35-5.5 0 -2-.35-.35-2 0-5.5Z"
+                  />
+                </g>
+
+                <g class="dial__core">
+                  <circle cx="220" cy="220" r="128" fill="url(#dial-halo)" />
+                  <circle class="dial__ring dial__ring--dashed" cx="220" cy="220" r="96" />
+                  <circle class="dial__ring" cx="220" cy="220" r="80" />
+                  <circle class="dial__sun" cx="220" cy="220" r="68" fill="url(#dial-core)" />
+                  <circle class="dial__sun-line" cx="220" cy="220" r="55" />
+                </g>
+
+                <path
+                  class="dial__ecliptic dial__ecliptic--front"
+                  d="M70.311 296.27A168 58 -27 0 0 369.689 143.73"
+                />
+                <circle class="dial__satellite-halo" cx="122.3" cy="311.6" r="8.5" />
+                <circle
+                  class="dial__satellite"
+                  cx="122.3"
+                  cy="311.6"
+                  r="4.2"
+                  fill="url(#dial-planet)"
+                />
+                <circle cx="357.7" cy="187.2" r="2.2" fill="#fff3dd" fill-opacity="0.9" />
+
+                <g class="dial__planet">
+                  <circle
+                    cx="220"
+                    cy="46"
+                    r="14"
+                    fill="none"
+                    stroke="var(--accent)"
+                    stroke-opacity="0.2"
+                  />
+                  <circle cx="220" cy="46" r="6.5" fill="url(#dial-planet)" />
+                  <circle cx="218.2" cy="44.2" r="1.8" fill="#fff7e8" fill-opacity="0.62" />
+                  <circle cx="381" cy="285" r="2.2" fill="var(--accent)" opacity="0.55" />
+                </g>
+                <g class="dial__planet dial__planet--inner">
+                  <circle
+                    cx="220"
+                    cy="92"
+                    r="8"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-opacity="0.15"
+                  />
+                  <circle cx="220" cy="92" r="3.2" fill="currentColor" fill-opacity="0.5" />
+                </g>
+
+                <path
+                  class="dial__star"
+                  transform="translate(220 220)"
+                  d="M0-42C2.35-14.45 14.45-2.35 42 0 14.45 2.35 2.35 14.45 0 42 -2.35 14.45-14.45 2.35-42 0 -14.45-2.35-2.35-14.45 0-42Z"
+                  fill="#fff8e9"
+                />
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <section class="links-section container" id="links" aria-labelledby="links-title">
+          <div class="section-head">
+            <div class="section-head__lead">
+              <h2 id="links-title" data-links-title>常去的入口</h2>
+            </div>
+            <p class="section-head__note" id="links-note" data-links-note></p>
+          </div>
+
+          <div class="link-grid" id="link-grid" data-count="0"></div>
+
+          <div class="empty-state" id="empty-state" hidden>
+            <span class="empty-state__icon" data-icon="link" aria-hidden="true"></span>
+            <p class="empty-state__title">这里还没有入口</p>
+            <p class="empty-state__text">打开 config.js，在 links 数组里添加入口后刷新页面。</p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="container site-footer__inner">
+          <p class="site-footer__copyright" data-footer-copyright></p>
+          <p class="site-footer__motto" data-footer-text></p>
+        </div>
+      </footer>
+    </div>
   </body>
 </html>
