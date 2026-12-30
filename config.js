@@ -16,7 +16,7 @@ window.NAV_CONFIG = {
     tagline: 'Miracle',
     // 浏览器标签标题；可用 {name} 和 {tagline}
     title: '{name} · {tagline}',
-    description: '一方导航：把常用的网站收在一处，每一次抵达都只需轻轻一点。',
+    description: '把常用的网站收在一处，每一次抵达都只需轻轻一点。',
     // 顶部标志使用的内置图标名，默认 'mark'；也可换成 sparkle、compass 等
     icon: 'sparkle',
   },
